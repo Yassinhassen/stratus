@@ -100,14 +100,16 @@ fun WeatherApp(vm: WeatherViewModel, requestLocation: () -> Unit) {
                 HorizontalPager(pager, key = { vm.places.getOrNull(it)?.id ?: it }, modifier = Modifier.fillMaxSize().hazeSource(barHaze)) { page ->
                     val p = vm.places.getOrNull(page) ?: return@HorizontalPager
                     LaunchedEffect(p.id) { vm.load(p) }
-                    LocationPage(
-                        place = p,
-                        weather = vm.weather[p.id],
-                        error = vm.failed[p.id] == true,
-                        radar = vm.radar,
-                        bottomInset = bottomInset,
-                        onOpenMap = { mapStart = it; screen = Screen.Map },
-                    )
+                    RingRefresh(vm, p) {
+                        LocationPage(
+                            place = p,
+                            weather = vm.weather[p.id],
+                            error = vm.failed[p.id] == true,
+                            radar = vm.radar,
+                            bottomInset = bottomInset,
+                            onOpenMap = { mapStart = it; screen = Screen.Map },
+                        )
+                    }
                 }
                 BottomBar(
                     count = places.size,
